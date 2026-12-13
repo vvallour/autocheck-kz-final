@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09111f">
+  <meta name="description" content="Look up available vehicle specifications by VIN with NHTSA vPIC. Explore a separate sample report.">
+  <title>AutoCheck KZ — VIN Check</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vin-decoder.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="site-header">
+    <a class="wordmark" href="#landing" data-screen-target="landing" aria-label="AutoCheck KZ home">AUTOCHECK KZ</a>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <button class="nav-link is-current" type="button" data-screen-target="landing" aria-current="page">Home</button>
+      <button class="nav-link" type="button" data-screen-target="check">Check VIN</button>
+      <button class="nav-link" type="button" data-screen-target="demo">Demo report</button>
+    </nav>
+  </header>
+  <main>
+    <section class="screen landing-screen is-active" id="landing" data-screen="landing" aria-labelledby="landing-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Vehicle information for your next decision</p>
+          <h1 id="landing-title">Know the car.<br>Check the VIN.</h1>
+          <p class="hero-description">Look up available vehicle details, such as make, model and year. See the source and any missing information before you take the next step.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" data-screen-target="check">Check a VIN</button>
+            <button class="button button-secondary" type="button" data-screen-target="demo">View demo report</button>
+          </div>
+          <p class="hero-scope">VIN specifications from NHTSA vPIC. Accident, mileage and ownership checks are not connected.</p>
+        </div>
+        <figure class="hero-visual">
+          <img class="hero-car" src="assets/sedan.png" width="1672" height="941" alt="Illustration of a silver sedan">
+          <figcaption class="image-caption">Illustrative vehicle image. AI generated.</figcaption>
+        </figure>
+      </div>
+      <div class="feature-grid" aria-label="Available features">
+        <article class="feature-panel"><h2>VIN details</h2><p>Look up the make, model, year and other available specifications.</p></article>
+        <article class="feature-panel"><h2>Clear results</h2><p>See source warnings and fields the decoder could not provide.</p></article>
+        <article class="feature-panel"><h2>Sample report</h2><p>Explore a separate example with three illustrated vehicles.</p></article>
+      </div>
+    </section>
+
+    <section class="screen interior-screen" id="check" data-screen="check" aria-labelledby="check-title" hidden>
+      <div class="screen-heading">
+        <button class="back-link" type="button" data-screen-target="landing">← Back to home</button>
+        <p class="eyebrow">LOOK UP VEHICLE SPECIFICATIONS</p>
+        <h1 id="check-title">Check a VIN</h1>
+        <p>Enter a VIN to request the vehicle details available from NHTSA vPIC.</p>
+      </div>
+      <form class="vin-form" id="vin-form" novalidate>
+        <label for="vin-input">Vehicle Identification Number (VIN)</label>
+        <div class="vin-entry">
+          <input id="vin-input" name="vin" type="text" placeholder="Enter 17-character VIN" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="vin-hint vin-error">
+          <button class="button button-primary" type="submit" id="lookup-submit">Find vehicle →</button>
+        </div>
+        <p class="input-hint" id="vin-hint">17 letters and numbers. I, O and Q are excluded.</p>
+        <div class="year-entry"><label for="model-year">Model year <span>(optional)</span></label><input id="model-year" name="modelYear" type="number" min="1980" max="2099" step="1" placeholder="e.g. 2020" inputmode="numeric" aria-describedby="year-hint vin-error"><p class="input-hint" id="year-hint">Add the year if you know it. This can improve decoding.</p></div>
+        <p class="form-error" id="vin-error" role="alert" hidden></p>
+        <p class="lookup-privacy">By selecting Find vehicle, you send this VIN and optional year to <a href="https://vpic.nhtsa.dot.gov/" target="_blank" rel="noopener noreferrer">NHTSA vPIC</a>. Internet access is required.</p>
+      </form>
+      <div class="check-note"><span class="note-mark" aria-hidden="true">i</span><p>Coverage varies, especially for vehicles sold outside the US. This lookup does not provide accident history, mileage, ownership records or a vehicle photo.</p></div>
+      <div class="separate-demo"><div><h2>Just want to see an example?</h2><p>Our demo report has three illustrated vehicles and fictional specifications.</p></div><button class="button button-secondary" type="button" data-screen-target="demo">View demo report</button></div>
+    </section>
+
+    <section class="screen interior-screen report-screen" id="report" data-screen="report" aria-labelledby="report-title" hidden>
+      <div class="screen-heading report-heading">
+        <button class="back-link" type="button" data-screen-target="check">← Back to VIN check</button>
+        <div class="report-title-row"><div><h1 id="report-title">VIN lookup</h1><p id="report-vin"></p></div><span class="demo-label" id="lookup-badge">VIN DETAILS</span></div>
+      </div>
+      <div id="lookup-state" aria-live="polite" aria-atomic="true">
+        <div class="lookup-message" id="lookup-loading" hidden><span class="loading-spinner" aria-hidden="true"></span><h2>Looking up vehicle details…</h2><p>Requesting information from NHTSA vPIC.</p></div>
+        <div class="lookup-message" id="lookup-problem" hidden><span class="empty-symbol" aria-hidden="true">i</span><h2 id="problem-title"></h2><p id="problem-description"></p><p class="source-errors" id="problem-source-warning" hidden></p><div class="problem-actions"><button class="button button-primary" id="retry-lookup" type="button">Try again</button><button class="button button-secondary" type="button" data-screen-target="check">Edit VIN</button><a class="source-link" href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener noreferrer">Open NHTSA decoder ↗</a></div></div>
+      </div>
+      <div id="lookup-result" hidden>
+        <div class="decoder-warning" id="decoder-warning" role="status" hidden><h2>Check the source warning</h2><p id="decoder-warning-text"></p></div>
+        <div class="live-overview">
+          <div class="live-details"><p class="summary-label">NHTSA vPIC RESPONSE</p><h2 id="live-vehicle-name"></h2><p class="vehicle-description" id="live-result-description"></p><dl class="vehicle-specs" id="live-specs"></dl></div>
+          <aside class="photo-unavailable"><h3>Vehicle photo unavailable</h3><p>This source does not provide a photograph of the individual vehicle.</p><p>View the separate demo report to explore illustrated examples.</p><button class="button button-secondary" type="button" data-screen-target="demo">View demo report</button></aside>
+        </div>
+        <p class="source-credit">Source: <a id="result-source" href="https://vpic.nhtsa.dot.gov/" target="_blank" rel="noopener noreferrer">NHTSA vPIC</a><span id="lookup-time"></span></p>
+        <p class="result-note">A VIN decode describes the vehicle model and specifications. It does not confirm the identity, ownership or condition of an individual car. Different VINs can return the same model details.</p>
+        <div class="report-content history-limits"><div class="report-summary"><div><p class="summary-label">ADDITIONAL CHECKS</p><h2>History records are not connected</h2></div></div><div class="history-grid"><div><h3>Accident history</h3><p>Not available from this lookup</p></div><div><h3>Mileage</h3><p>Not available from this lookup</p></div><div><h3>Ownership</h3><p>Not available from this lookup</p></div></div></div>
+        <button class="button button-primary report-action" type="button" data-screen-target="check">Check another VIN</button>
+      </div>
+    </section>
+
+    <section class="screen interior-screen report-screen" id="demo" data-screen="demo" aria-labelledby="demo-title" hidden>
+      <div class="screen-heading report-heading"><button class="back-link" type="button" data-screen-target="check">← Go to VIN check</button><div class="report-title-row"><div><h1 id="demo-title">Demo report</h1><p>Three fictional examples. These are not results for an entered VIN.</p></div><span class="demo-label">FICTIONAL DATA</span></div></div>
+      <div class="sample-switches demo-tabs" id="demo-switches" role="group" aria-label="Choose a sample vehicle"></div>
+      <div class="vehicle-overview" id="demo-result" aria-live="polite">
+        <figure class="vehicle-photo"><img id="demo-image" alt="" width="1672" height="941"><figcaption class="image-caption">AI-generated illustration of a fictional example vehicle.</figcaption></figure>
+        <div class="vehicle-details"><p class="summary-label">SAMPLE VEHICLE</p><h2 id="demo-vehicle-name"></h2><p id="demo-description" class="vehicle-description"></p><dl class="vehicle-specs" id="demo-specs"></dl><p class="sample-note">All values on this page are fictional. They are not decoded VIN data.</p></div>
+      </div>
+      <div class="demo-bottom"><p>Have a VIN? Request available details from the external source.</p><button class="button button-primary" type="button" data-screen-target="check">Check a VIN</button></div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>AUTOCHECK KZ</span><span>VIN details and a separate sample report</span></footer>
+</div>
+</body>
+</html>
